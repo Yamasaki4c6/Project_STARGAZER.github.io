@@ -65,6 +65,16 @@ body {
   align-items: center;
 }
 
+/* 文字の後ろに敷く半透明のグレーのカード（背景の上でも文字が読めるように） */
+.card {
+  padding: 24px 20px;
+  border-radius: 12px;
+  background: rgba(60, 60, 60, 0.5);   /* グレー・50% 透明 */
+  backdrop-filter: blur(8px);          /* カードの裏の背景をぼかす */
+  -webkit-backdrop-filter: blur(8px);  /* Safari 用 */
+  text-align: center;
+}
+
 .section h2 {
   font-size: 32px;
   color: #fff; /* 白字 */
@@ -73,12 +83,16 @@ body {
   font-weight: 200; /* 200 = ExtraLight（細め） */
 }
 
-/* 開催日時と集合場所。カウントダウンの下に小さく */
+/* 開催日時・場所・持ち物。カウントダウンの下に小さく */
 .section .info {
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: 14px;
-  font-weight: 300;
   line-height: 1.8;
-  text-align: center;
-  color: #fff;
+}
+
+/* 補足（場所が変わる案内）。さらに小さく、少し薄く */
+.section .note {
+  margin-top: 12px;
+  font-size: 12px;
+  opacity: 0.7;
 }

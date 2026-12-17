@@ -126,6 +126,10 @@ const sections = content.querySelectorAll('.section');
 const firstSection = sections[0];
 const lastSection = sections[sections.length - 1];
 
+// 各セクションにカード（index.html の <template id="card-template">）を入れる
+const cardTemplate = document.getElementById('card-template');
+sections.forEach((section) => section.append(cardTemplate.content.cloneNode(true)));
+
 content.append(firstSection.cloneNode(true));  // 一番下に見出し1のコピー
 content.prepend(lastSection.cloneNode(true));  // 一番上に見出し4のコピー
 
