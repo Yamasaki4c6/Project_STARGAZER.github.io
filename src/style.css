@@ -72,3 +72,13 @@ body {
   font-family: 'IBM Plex Mono', monospace;
   font-weight: 200; /* 200 = ExtraLight（細め） */
 }
+
+/* 開催日時と集合場所。カウントダウンの下に小さく */
+.section .info {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.8;
+  text-align: center;
+  color: #fff;
+}
