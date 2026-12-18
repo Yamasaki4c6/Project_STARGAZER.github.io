@@ -5,14 +5,6 @@
   box-sizing: border-box;
 }
 
-/* スクロールバーを隠す（スクロール自体はできる） */
-html {
-  scrollbar-width: none; /* Firefox・新しい Chrome / Edge 用 */
-}
-html::-webkit-scrollbar {
-  display: none;         /* Safari・古い Chrome / Edge 用 */
-}
-
 body {
   background: #000;
   color: #fff;
@@ -20,11 +12,13 @@ body {
   /* 文字をドラッグで選択できないようにする（選択時の青い帯を出さない） */
   user-select: none;
   -webkit-user-select: none; /* Safari 用 */
-  /* 指で触ってできるのは縦スクロールだけにする（ダブルタップやピンチでの拡大をしない） */
-  touch-action: pan-y;
+  /* スクロールしない（はみ出した分は隠す） */
+  overflow: hidden;
+  /* 指で触ってもスクロール・拡大をしない */
+  touch-action: none;
 }
 
-/* キャンバスは画面いっぱいに固定（スクロールしても動かない） */
+/* キャンバスは画面いっぱいに固定 */
 #canvas {
   position: fixed;
   top: 0;
@@ -50,17 +44,13 @@ body {
   display: none;
 }
 
-/* 文字はキャンバスより手前に重ねる */
+/* キャンバスより手前に重ね、カードを画面の縦横まん中に置く */
 #content {
   position: relative;
-}
-
-/* 1セクション = 画面1枚分の高さ。文字は縦横とも中央 */
-.section {
   height: 100vh;
+  height: 100dvh; /* スマホのアドレスバーを除いた高さ（対応ブラウザだけ） */
   padding: 24px;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
 }
@@ -75,7 +65,7 @@ body {
   text-align: center;
 }
 
-.section h2 {
+.card h2 {
   font-size: 32px;
   color: #fff; /* 白字 */
   /* 細い等幅フォント（読み込みは index.html）。等幅なので数字が変わっても文字が左右に揺れない */
@@ -83,16 +73,19 @@ body {
   font-weight: 200; /* 200 = ExtraLight（細め） */
 }
 
-/* 開催日時・場所・持ち物。カウントダウンの下に小さく */
-.section .info {
+/* お知らせ。カウントダウンの下に小さく */
+.card .info {
   margin-top: 12px;
   font-size: 14px;
   line-height: 1.8;
 }
 
-/* 補足（場所が変わる案内）。さらに小さく、少し薄く */
-.section .note {
-  margin-top: 12px;
-  font-size: 12px;
-  opacity: 0.7;
+/* 写真。画面の高さの半分までに収める（文字と合わせて1画面に入るように） */
+.photo {
+  display: block;
+  max-width: 100%;
+  max-height: 50vh;
+  max-height: 50dvh;
+  margin: 0 auto 16px;
+  border-radius: 8px;
 }

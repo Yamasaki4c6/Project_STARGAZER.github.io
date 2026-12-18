@@ -1,7 +1,7 @@
 // ============================================================
 //  PROJECT STARGAZER
 //  ・画面いっぱいにフラクタルを描く背景（スクロールしても動かない）
-//  ・文字だけがスクロールし、最後まで行くと最初に戻る（ループ）
+//  ・画面の真ん中にカード（写真・カウントダウン・お知らせ）。スクロールはしない
 //  ・スマホを傾けると視点がずれる（AR風）
 // ============================================================
 
@@ -38,20 +38,16 @@ const START_T_FROM = 2.0;
 const START_T_TO = 0.1;
 const START_T_DURATION = 5;
 
-// 色の細かさ: スクロール1周の間に COLOR_MIN → COLOR_MAX → COLOR_MIN と変わる
-const COLOR_MIN = 0.2;
-const COLOR_MAX = 1.2;
-
 // uniform = JavaScript からシェーダーに渡す値
 const uniforms = {
   uTime: { value: 0 },                          // 経過時間（秒）。Shadertoy の iTime
   uResolution: { value: new THREE.Vector2() },  // 描画するピクセル数。Shadertoy の iResolution
   uTilt: { value: new THREE.Vector2() },        // スマホの傾き（-1〜1）
   // ↓ 見た目の数値
-  uStartT: { value: START_T_FROM },  // レイの出発位置。0 になると動く（「7. カウントダウン」を参照）
+  uStartT: { value: START_T_FROM },  // レイの出発位置。0 になると動く（「6. カウントダウン」を参照）
   uSteps: { value: isPhone ? 7 : 11 }, // フラクタルの繰り返し回数。スマホは軽めにする
   uTimeDivider: { value: 4.9 },      // 時間を割る数（大きいほどゆっくり）。固定
-  uColorFreq: { value: COLOR_MIN },  // 色の変化の細かさ。スクロールで動く（「8. スクロール」を参照）
+  uColorFreq: { value: 0.2 },        // 色の変化の細かさ。固定
 };
 
 // 縦横 2×2 の板 = ちょうど画面全体を覆う大きさ（座標が -1〜1 なので）
@@ -109,53 +105,7 @@ window.addEventListener('mousemove', (event) => {
 });
 
 // ------------------------------------------------------------
-// 5. スクロールのループ
-// ------------------------------------------------------------
-// 上下の端にコピーを置いて、端に着いたら反対側の同じ見た目の場所へ瞬間移動する。
-//
-//   [見出し4のコピー]  ← 一番上。ここに来たら本物の見出し4へ移動
-//   [見出し1]          ← 最初はここを表示
-//   [見出し2]
-//   [見出し3]
-//   [見出し4]
-//   [見出し1のコピー]  ← 一番下。ここに来たら本物の見出し1へ移動
-//
-// 移動先は見た目がまったく同じなので、つなぎ目が見えずに上にも下にもループする。
-const content = document.getElementById('content');
-const sections = content.querySelectorAll('.section');
-const firstSection = sections[0];
-const lastSection = sections[sections.length - 1];
-
-// 各セクションにカード（index.html の <template id="card-template">）を入れる
-const cardTemplate = document.getElementById('card-template');
-sections.forEach((section) => section.append(cardTemplate.content.cloneNode(true)));
-
-content.append(firstSection.cloneNode(true));  // 一番下に見出し1のコピー
-content.prepend(lastSection.cloneNode(true));  // 一番上に見出し4のコピー
-
-// ブラウザが前回のスクロール位置を復元しないようにして、見出し1から始める
-history.scrollRestoration = 'manual';
-window.scrollTo(0, firstSection.offsetTop);
-
-// 本物の見出し1から見出し1のコピーまでの距離 = 1周分の長さ
-function getLoopLength() {
-  return lastSection.offsetTop + lastSection.offsetHeight - firstSection.offsetTop;
-}
-
-window.addEventListener('scroll', () => {
-  const loopLength = getLoopLength();
-  // これ以上下にスクロールできない位置（ブラウザの拡大率によっては小数になるので 1px の余裕を持たせる）
-  const bottom = document.documentElement.scrollHeight - window.innerHeight - 1;
-
-  if (window.scrollY <= 0) {
-    window.scrollTo(0, window.scrollY + loopLength);  // 一番上 → 1周分下へ
-  } else if (window.scrollY >= bottom) {
-    window.scrollTo(0, window.scrollY - loopLength);  // 一番下 → 1周分上へ
-  }
-});
-
-// ------------------------------------------------------------
-// 6. 読み込み画面（数字だけ）
+// 5. 読み込み画面（数字だけ）
 // ------------------------------------------------------------
 // LoadingManager を GLTFLoader などに渡すと、読み込みの進み具合がここに届く。
 // 例: new GLTFLoader(loadingManager).load('models/xxx.glb', (gltf) => { ... });
@@ -175,12 +125,12 @@ function showPage() {
 showPage(); // ← モデルを読み込むようになったら、この行は消す
 
 // ------------------------------------------------------------
-// 7. カウントダウン
+// 6. カウントダウン
 // ------------------------------------------------------------
 // 0 になる日時。末尾の +09:00 は「日本時間」という意味（海外の端末で開いても同じ瞬間に 0 になる）
 const COUNTDOWN_END = new Date('2026-12-18T17:30:00+09:00').getTime();
 
-// 数字を書き込む見出し（ループ用のコピーも含めたいので、コピーを足した後で探す）
+// 数字を書き込む見出し
 const countdownEls = document.querySelectorAll('.countdown');
 
 // 数字を 2 桁にそろえる（5 → "05"）
@@ -215,19 +165,7 @@ function updateStartT() {
 }
 
 // ------------------------------------------------------------
-// 8. スクロールで色の細かさを変える
-// ------------------------------------------------------------
-function updateColorFreq() {
-  // 1周の中のどこにいるか（見出し1の位置で 0、1周で 1）
-  const loopPosition = (window.scrollY - firstSection.offsetTop) / getLoopLength();
-  // cos を使うと 0 と 1 で同じ値になるので、ループのつなぎ目で色が跳ばない
-  // wave は 0 → 1 → 0 と1周で山を1つ描く
-  const wave = (1 - Math.cos(loopPosition * Math.PI * 2)) / 2;
-  uniforms.uColorFreq.value = COLOR_MIN + (COLOR_MAX - COLOR_MIN) * wave;
-}
-
-// ------------------------------------------------------------
-// 9. 毎フレームの処理
+// 7. 毎フレームの処理
 // ------------------------------------------------------------
 const clock = new THREE.Timer(); // 経過時間を測る
 
@@ -237,7 +175,6 @@ function animate() {
 
   updateStartT();
   updateCountdown();
-  updateColorFreq();
 
   // 傾きにいきなり飛ばず、少しずつ近づける（0.05 = 1フレームで残りの5%進む）
   uniforms.uTilt.value.lerp(tilt, 0.05);
