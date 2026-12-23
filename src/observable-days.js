@@ -14,8 +14,8 @@ const NIGHT_HOURS = [17, 18, 19, 20];
 
 // 開催できるとみなす基準（仮の値。ikura さんの了解のうえで仮置き。直江さんと決めた基準が分かったら書き換える）
 export const RULES = {
-  maxCloudCoverAvg: 40,      // 雲の量（%）: 4 時間の平均がこれ以下
-  maxPrecipProbability: 20,  // 降水確率（%）: 4 時間のうち一番高い値がこれ以下
+  maxCloudCoverAvg: 20,      // 雲の量（%）: 4 時間の平均がこれ以下
+  maxPrecipProbability: 10,  // 降水確率（%）: 4 時間のうち一番高い値がこれ以下
   maxHumidityAvg: 85,        // 湿度（%）: 4 時間の平均がこれ以下（高いとレンズが曇る）
   maxWindSpeed: 5,           // 風速（m/s、地上10m）: 4 時間のうち一番強い値がこれ以下（望遠鏡が揺れる）
 };
