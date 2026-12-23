@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PROJECT STARGAZER</title>
   <!-- カウントダウンのフォント（Google Fonts）。text= で使う文字だけに絞って、読み込みを軽くしている -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@200&text=0123456789%3A.&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@200&text=0123456789%3A.%2F&display=swap" />
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
@@ -25,6 +25,9 @@
       <p class="info">12/18開催分は終了しました。<br />次回開催の告知までしばしお待ちください。</p>
     </div>
   </main>
+
+  <!-- 画面の下に、次に天体観測できる日を日付だけ出す（中身は src/observable-days.js が書き込む。該当なしなら隠れたまま） -->
+  <footer id="observable-days" hidden></footer>
 
   <script type="module" src="./src/main.js"></script>
 </body>

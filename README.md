@@ -9,6 +9,7 @@
 - 背景はページを開くと 5 秒かけて動き出す（カウントダウンの終了時刻 2026年12月18日 17:30 を過ぎているため）
 - スマホを傾けるとカメラが動く（iPhone は最初のタップで許可を求める）。PC ではマウスで代用
 - 読み込み画面: 数字だけ（モデルを読み込むようになったら進捗が出る）
+- 画面の一番下: Open-Meteo の天気予報から、天体観測ができそうな日を日付だけ表示（会期の 12/31 まで。仕組みは [docs/observable-days.md](docs/observable-days.md)）
 
 ## ファイル
 
@@ -17,6 +18,8 @@
 | `index.html` | ページの骨組みと文言 |
 | `src/style.css` | 見た目 |
 | `src/main.js` | 背景の描画・傾き・読み込み画面・カウントダウン |
+| `src/observable-days.js` | 天気予報を取得して、天体観測できる日を判定・表示 |
+| `docs/observable-days.md` | 天体観測できる日の仕組みのメモ（取得する値・判定の基準） |
 | `src/background.frag` | 背景のシェーダー本体（見た目の数値は先頭の `#define`） |
 | `src/background.vert` | 背景の板を画面いっぱいに置くだけのシェーダー |
 | `.github/workflows/deploy.yml` | `main` に push すると GitHub Pages に公開 |
