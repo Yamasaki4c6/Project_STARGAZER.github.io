@@ -11,6 +11,12 @@ import fragmentShader from './background.frag?raw';
 import { showObservableDays } from './observable-days.js'; // 次に天体観測できる日（Open-Meteo）
 
 // ------------------------------------------------------------
+// 0. 次に天体観測できる日（画面の下に日付だけ。仕組みは docs/observable-days.md）
+//    3D の準備より先に呼ぶ: WebGL が使えない端末で下の処理が止まっても、日付は出るように
+// ------------------------------------------------------------
+showObservableDays(document.getElementById('observable-days'));
+
+// ------------------------------------------------------------
 // 1. 3D の準備（レンダラー・シーン・カメラ）
 // ------------------------------------------------------------
 const canvas = document.getElementById('canvas');
@@ -166,12 +172,7 @@ function updateStartT() {
 }
 
 // ------------------------------------------------------------
-// 7. 次に天体観測できる日（画面の下に日付だけ。仕組みは docs/observable-days.md）
-// ------------------------------------------------------------
-showObservableDays(document.getElementById('observable-days'));
-
-// ------------------------------------------------------------
-// 8. 毎フレームの処理
+// 7. 毎フレームの処理
 // ------------------------------------------------------------
 const clock = new THREE.Timer(); // 経過時間を測る
 
