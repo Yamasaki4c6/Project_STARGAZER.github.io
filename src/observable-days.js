@@ -26,6 +26,12 @@ const LAST_DATE = '2026-12-31';
 // 今日の観測枠が終わる時刻（日本時間）。これを過ぎたら今日は載せない
 const END_HOUR_TODAY = 21;
 
+// 決まった日を固定で載せるときはここに書く（"YYYY-MM-DD"）。
+// 1つでも書いてあれば、予報の判定は使わずにこの日付だけを出す（過ぎた日は消える）。
+// 空 [] に戻すと、予報から判定した日を出す元の動きに戻る。
+// 2026/12/23: ikura さんの指定で 12/28 だけを表示
+const PINNED_DATES = ['2026-12-28'];
+
 const FORECAST_URL =
   'https://api.open-meteo.com/v1/forecast' +
   `?latitude=${LATITUDE}&longitude=${LONGITUDE}` +
@@ -81,18 +87,33 @@ export function findObservableDays(hourly, now = nowInTokyo()) {
 // "2026-12-25" → "12/25"
 const toLabel = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
-// 予報を取りに行き、ページ下部の要素に日付だけを書き込む。
+// 日付をページ下部の要素に書き込む（何もなければ隠したまま）
+function render(el, days) {
+  if (days.length === 0) return;
+  el.textContent = days.map(toLabel).join('　');
+  el.hidden = false;
+}
+
+// PINNED_DATES のうち、まだ過ぎていない日（今日は 21 時まで）
+function upcomingPinnedDates(now = nowInTokyo()) {
+  return PINNED_DATES.filter((date) =>
+    date > now.date || (date === now.date && now.hour < END_HOUR_TODAY));
+}
+
+// ページ下部の要素に日付だけを書き込む。
+// PINNED_DATES があればそれを出す。なければ予報を取りに行き、基準を満たす日を出す。
 // 観測できる日がない・取得に失敗したときは何も出さない（要素は隠したまま）
 export async function showObservableDays(el) {
   if (!el) return;
+  if (PINNED_DATES.length > 0) {
+    render(el, upcomingPinnedDates());
+    return;
+  }
   try {
     const res = await fetch(FORECAST_URL);
     if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
     const { hourly } = await res.json();
-    const days = findObservableDays(hourly);
-    if (days.length === 0) return;
-    el.textContent = days.map(toLabel).join('　');
-    el.hidden = false;
+    render(el, findObservableDays(hourly));
   } catch (error) {
     console.warn('天気予報を取得できませんでした', error);
   }

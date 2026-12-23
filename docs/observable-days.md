@@ -1,5 +1,7 @@
 # 次に天体観測できる日の仕組み
 
+> **いまの表示（2026/12/23〜）**: ikura さんの指定で、予報の判定は使わずに **12/28 だけ** を固定で表示している（`src/observable-days.js` の `PINNED_DATES`）。12/28 の 21 時を過ぎると消える。`PINNED_DATES` を空 `[]` に戻すと、下に書いた予報からの自動判定に戻る。
+
 サイトの一番下に、天気予報から「天体観測ができそうな日」を日付だけ（例: `12/25　12/27`）表示している。ページを開くたびに予報を取り直すので、手で更新する必要はない。
 
 ## 流れ
@@ -58,6 +60,7 @@ https://api.open-meteo.com/v1/forecast
 | 見る時間帯 | `src/observable-days.js` の `NIGHT_HOURS` |
 | 観測場所 | `src/observable-days.js` の `LATITUDE` / `LONGITUDE` |
 | 載せる最後の日 | `src/observable-days.js` の `LAST_DATE` |
+| 決まった日を固定で出す／自動判定に戻す | `src/observable-days.js` の `PINNED_DATES`（空 `[]` で自動判定） |
 | 文字の大きさ・位置 | `src/style.css` の `#observable-days` |
 
 ## 注意
