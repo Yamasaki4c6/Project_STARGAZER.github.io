@@ -12,7 +12,7 @@ const LONGITUDE = 139.343;
 // ・大学の施設は 21 時まで
 const NIGHT_HOURS = [17, 18, 19, 20];
 
-// 開催できるとみなす基準（仮の値。ikura さんの了解のうえで仮置き。直江さんと決めた基準が分かったら書き換える）
+// 開催できるとみなす基準（多摩六都科学館・直江さんの基準）
 export const RULES = {
   maxCloudCoverAvg: 20,      // 雲の量（%）: 4 時間の平均がこれ以下
   maxPrecipProbability: 10,  // 降水確率（%）: 4 時間のうち一番高い値がこれ以下
