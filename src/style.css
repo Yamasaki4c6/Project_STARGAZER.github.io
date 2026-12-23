@@ -89,3 +89,23 @@ body {
   margin: 0 auto 16px;
   border-radius: 8px;
 }
+
+/* 次に天体観測できる日。画面の下のまん中に、日付だけ小さく */
+#observable-days {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom)); /* iPhone の下のバーに重ならないように */
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 200;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.8); /* 明るい背景の上でも読めるように */
+}
+
+#observable-days[hidden] {
+  display: none;
+}

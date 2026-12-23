@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import vertexShader from './background.vert?raw';   // ?raw = ファイルの中身を文字列として読み込む（Vite の機能）
 import fragmentShader from './background.frag?raw';
+import { showObservableDays } from './observable-days.js'; // 次に天体観測できる日（Open-Meteo）
 
 // ------------------------------------------------------------
 // 1. 3D の準備（レンダラー・シーン・カメラ）
@@ -165,7 +166,12 @@ function updateStartT() {
 }
 
 // ------------------------------------------------------------
-// 7. 毎フレームの処理
+// 7. 次に天体観測できる日（画面の下に日付だけ。仕組みは docs/observable-days.md）
+// ------------------------------------------------------------
+showObservableDays(document.getElementById('observable-days'));
+
+// ------------------------------------------------------------
+// 8. 毎フレームの処理
 // ------------------------------------------------------------
 const clock = new THREE.Timer(); // 経過時間を測る
 
