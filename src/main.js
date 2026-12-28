@@ -135,7 +135,7 @@ showPage(); // ← モデルを読み込むようになったら、この行は�
 // 6. カウントダウン
 // ------------------------------------------------------------
 // 0 になる日時。末尾の +09:00 は「日本時間」という意味（海外の端末で開いても同じ瞬間に 0 になる）
-const COUNTDOWN_END = new Date('2026-12-18T17:30:00+09:00').getTime();
+const COUNTDOWN_END = new Date('2026-12-28T17:00:00+09:00').getTime();
 
 // 数字を書き込む見出し
 const countdownEls = document.querySelectorAll('.countdown');
