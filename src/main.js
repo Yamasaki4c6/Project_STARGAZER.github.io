@@ -1,7 +1,7 @@
 // ============================================================
 //  PROJECT STARGAZER
 //  ・画面いっぱいにフラクタルを描く背景（スクロールしても動かない）
-//  ・画面の真ん中にカード（写真・カウントダウン・お知らせ）。スクロールはしない
+//  ・画面の真ん中にカード（カウントダウン・お知らせ）。スクロールはしない
 //  ・スマホを傾けると視点がずれる（AR風）
 // ============================================================
 
@@ -21,14 +21,22 @@ showObservableDays(document.getElementById('observable-days'));
 // ------------------------------------------------------------
 const canvas = document.getElementById('canvas');
 
-// レンダラー: シーンをキャンバスに描く係
-const renderer = new THREE.WebGLRenderer({ canvas });
+// レンダラー: シーンをキャンバスに描く係。
+// WebGL が使えない PC（ハードウェアアクセラレーションが切ってある等）では作れずにエラーになるので、
+// そのときは背景なし（黒）で、カードと文字だけは出す
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas });
+} catch (error) {
+  console.warn('WebGL が使えないため、背景を描かずに表示します', error);
+}
 
-// 解像度の倍率。このシェーダーは 1 ピクセルごとに 100×(7〜11)×3 回ほどループするのでとても重い。
+// 解像度の倍率。このシェーダーは 1 ピクセルごとに 100×7×3 回ほどループするのでとても重い。
 // 0.5 にすると縦横半分（ピクセル数は 1/4）で計算し、CSS で画面いっぱいに引き伸ばす。
-// 重ければ下げる、軽ければ上げる。
 const RENDER_SCALE = 0.5;
-renderer.setPixelRatio(RENDER_SCALE);
+// 描くピクセル数の上限。PC は画面が大きく、0.5 倍でもスマホの 6 倍ほどのピクセルを描くことになり、
+// 重さで固まったり描画が止まったりするので、スマホと同じくらいの数に抑える。重ければ下げる、軽ければ上げる
+const MAX_PIXELS = 160000;
 
 // 背景は画面に貼り付けた板 1 枚なので、遠近のあるカメラは使わない
 const scene = new THREE.Scene();
@@ -37,9 +45,6 @@ const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 // ------------------------------------------------------------
 // 2. 背景のシェーダー（中身は src/background.frag）
 // ------------------------------------------------------------
-// スマホかどうか（指で操作する画面ならスマホとみなす）
-const isPhone = window.matchMedia('(pointer: coarse)').matches;
-
 // 開始位置: カウントダウン中は START_T_FROM で止めておき、0 になったら START_T_DURATION 秒かけて START_T_TO へ
 const START_T_FROM = 2.0;
 const START_T_TO = 0.1;
@@ -52,7 +57,7 @@ const uniforms = {
   uTilt: { value: new THREE.Vector2() },        // スマホの傾き（-1〜1）
   // ↓ 見た目の数値
   uStartT: { value: START_T_FROM },  // レイの出発位置。0 になると動く（「6. カウントダウン」を参照）
-  uSteps: { value: isPhone ? 7 : 11 }, // フラクタルの繰り返し回数。スマホは軽めにする
+  uSteps: { value: 7 },              // フラクタルの繰り返し回数。PC もスマホと同じ 7（11 だと PC で重すぎて固まる）
   uTimeDivider: { value: 4.9 },      // 時間を割る数（大きいほどゆっくり）。固定
   uColorFreq: { value: 0.2 },        // 色の変化の細かさ。固定
 };
@@ -64,12 +69,26 @@ const background = new THREE.Mesh(
 );
 scene.add(background);
 
+// GPU が重さに耐えられず描画が落ちた（コンテキストロスト）ら、背景を止めて文字だけ動かし続ける
+let canDraw = renderer !== null;
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  canDraw = false;
+  console.warn('背景の描画が止まりました（WebGL コンテキストロスト）');
+});
+
 // ------------------------------------------------------------
 // 3. 画面サイズに合わせる
 // ------------------------------------------------------------
 function resize() {
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-  // 実際に描画しているピクセル数（画面サイズ × RENDER_SCALE）をシェーダーに教える
+  if (!renderer) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  // 0.5 倍で描いたときのピクセル数が上限を超えるなら、さらに倍率を下げる
+  const scale = Math.min(RENDER_SCALE, Math.sqrt(MAX_PIXELS / (w * h)));
+  renderer.setPixelRatio(scale);
+  renderer.setSize(w, h, false);
+  // 実際に描画しているピクセル数（画面サイズ × 倍率）をシェーダーに教える
   renderer.getDrawingBufferSize(uniforms.uResolution.value);
 }
 window.addEventListener('resize', resize);
@@ -186,7 +205,7 @@ function animate() {
   // 傾きにいきなり飛ばず、少しずつ近づける（0.05 = 1フレームで残りの5%進む）
   uniforms.uTilt.value.lerp(tilt, 0.05);
 
-  renderer.render(scene, camera);
+  if (canDraw) renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
 animate();
