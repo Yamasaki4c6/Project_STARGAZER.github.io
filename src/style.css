@@ -110,3 +110,21 @@ body {
 #observable-days[hidden] {
   display: none;
 }
+
+/* 写真を横に並べる（月と土星）。2枚とも同じ高さにそろえる */
+.photos {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.photos .photo {
+  margin: 0;
+  min-width: 0;          /* 狭い画面で横にはみ出さないように縮められるようにする */
+  width: auto;
+  max-width: 50%;
+  max-height: 45vh;
+  max-height: 45dvh;
+  object-fit: contain;
+}
